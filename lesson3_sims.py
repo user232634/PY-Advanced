@@ -1,5 +1,8 @@
 import random
 
+from lessons2_2 import timofej
+
+
 class Human:
     def __init__(self, name="Timofej Koniusevkij", job=None, home=None, car=None):
         self.name = name
@@ -17,11 +20,14 @@ class Human:
         self.car = Car(brands_of_car)
 
     def get_job(self):
-        pass
+        if self.car.drive():
+            self.job = Job(work_list)
+        else:
+            pass #self.to_repair()
 
     def eat(self):
         if self.home.food <= 0:
-            pass
+            self.shopping("food")
         else:
             if self.satiety >= 100:
                 self.satiety = 100
@@ -34,11 +40,12 @@ class Human:
             pass
         else:
             if self.car.fuel < 20:
-                pass
+                self.shopping("fuel")
             else:
-                pass
+                self.to_repair()
+
         self.money += self.job.salary
-        self.gladness -= self.job.gladness_less
+        self.gladness -= self.job.gladness
         self.satiety -= 4
 
     def shopping(self, manage):
@@ -67,6 +74,104 @@ class Human:
         self.gladness += 10
         self.home.mess += 5
 
+    def clean_home(self ):
+        self.gladness -= 5
+        self.home.mess = 0
+
+    def to_repair(self):
+        self.car.strength += 100
+        self.money -= 50
+
+    def day_indexes(self, day):
+        day_title = f"Today the {day} of {self.name}'s life "
+        print(f"{day_title:*^50}\n")
+
+        human_indexes = self.name + "'s indexes"
+        print(f"{human_indexes:^50}\n")
+        print(f"Money - {self.money}")
+        print(f"satiety - {self.satiety}")
+        print(f"gladness - {self.gladness}")
+
+        home_indexes = "Home Indexes"
+        print(f"{home_indexes:^50}\n")
+        print(f"food - {self.home.food}")
+        print(f"mess - {self.home.mess}")
+
+        car_indexes = f"{self.car.brand}'s indexes"
+        print(f"{car_indexes:^50}\n")
+        print(f"fuel - {self.car.fuel}")
+        print(f"strength - {self.car.strength}")
+
+        if self.job is not None:
+            job_indexes = "Job Indexes"
+            print(f"{job_indexes:^50}\n")
+            print(f"job - {self.job.job}")
+            print(f"salary - {self.job.salary}")
+
+    def is_alive(self):
+        if self.gladness < 0:
+            print("depression")
+            return False
+        if self.satiety < 0:
+            print("dead")
+            return False
+        if self.money < -500:
+            print("very broke")
+            return False
+        return True
+
+    def live(self, day):
+        if not self.is_alive():
+            return False
+
+        if self.home is None:
+            print("settled in home")
+            self.get_home()
+
+        if self.car is None:
+            self.get_car()
+            print(f"i bought a car of {self.car.brand}")
+
+        if self.job is None:
+            self.get_job()
+            if self.job is not None:
+                print(f"your working as a(n) {self.job.job}"
+                      f"with the salary of {self.job.salary}")
+
+        self.day_indexes(day)
+
+        dice = random.randint(1, 4)
+
+        if self.satiety < 20:
+            print("ill go eat")
+            self.eat()
+        elif self.gladness < 20:
+            if self.home.mess > 15:
+                print("i want to chill but the house is too messy, imma clean it")
+                self.clean_home()
+            else:
+                print("Lets chill")
+                self.chill()
+        elif self.money < 0:
+            print("you don't have enough money go to work")
+            self.work()
+        elif self.car.strength < 15:
+            print("I need to repair my car")
+            self.to_repair()
+        elif dice == 1:
+            print("lets chill")
+            self.chill()
+        elif dice == 2:
+            print("lets go to work")
+            self.work()
+        elif dice == 3:
+            print("cleaning home")
+            self.clean_home()
+        elif dice == 4:
+            print("kebap")
+            self.shopping("kebap")
+
+        return True
 
 
 class Car:
@@ -90,17 +195,17 @@ class House:
         self.mess = 0
         self.food = 0
 
-class job:
+work_list = {
+    "IT-Developer": {"salary": 50, "gladness_less": 10},
+    "Mercenary": {"salary": 100, "gladness_less": 3},
+    "Welder": {"salary": 150, "gladness_less": 6},
+}
+
+class Job:
     def __init__(self, job_list):
         self.job = random.choice(list(job_list))
         self.salary = job_list[self.job]["salary"]
         self.gladness = job_list[self.job]["gladness_less"]
-
-job_list = {
-    "IT-Developer": {"salary": 50, "gladness_less": 10},
-    "Mercenary": {"salary": 100, "gladness_less": 3},
-    "Stripper": {"salary": 150, "gladness_less": 30},
-}
 
 brands_of_car = {
     "Lada": {"fuel": 100, "strength": 100, "consumption": 6},
@@ -108,3 +213,12 @@ brands_of_car = {
     "Audi": {"fuel": 70, "strength": 150, "consumption": 8},
     "Ferrari": {"fuel": 80, "strength": 120, "consumption": 14},
 }
+
+import time
+
+timofej = Human("timofej")
+
+for day in range(1, 366):
+    time.sleep(0.5)
+    if not timofej.live(day):
+        break

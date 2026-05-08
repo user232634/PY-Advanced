@@ -219,6 +219,5 @@ import time
 timofej = Human("timofej")
 
 for day in range(1, 366):
-    time.sleep(0.5)
     if not timofej.live(day):
         break
